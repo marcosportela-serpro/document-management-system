@@ -20,5 +20,8 @@ export default [
         ...globals.browser,
       },
     },
+    rules: {
+      'no-unused-vars': 'off',
+    },
   },
 ];

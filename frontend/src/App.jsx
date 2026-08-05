@@ -12,6 +12,7 @@ export default function App() {
   const [downloadingDocumentId, setDownloadingDocumentId] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const initialUserId = 'user-demo';
 
   const canInteract = useMemo(() => userId.trim().length > 0, [userId]);
 
@@ -34,8 +35,21 @@ export default function App() {
   }, [canInteract, userId]);
 
   useEffect(() => {
-    loadDocuments();
-  }, [loadDocuments]);
+    const loadInitialDocuments = async () => {
+      try {
+        setIsLoadingList(true);
+        setErrorMessage('');
+        const response = await listDocuments(initialUserId);
+        setDocuments(response.items || []);
+      } catch (error) {
+        setErrorMessage(error.message || 'Nao foi possivel carregar os documentos.');
+      } finally {
+        setIsLoadingList(false);
+      }
+    };
+
+    loadInitialDocuments();
+  }, []);
 
   const handleUpload = async (file) => {
     if (!canInteract) {
@@ -82,17 +96,17 @@ export default function App() {
 
       <section className="panel">
         <div className="user-form">
-        <label htmlFor="user-id">Usuario (X-User-Id)</label>
-        <input
-          id="user-id"
-          type="text"
-          value={userId}
-          onChange={(event) => setUserId(event.target.value)}
-          placeholder="Informe o identificador do usuario"
-        />
-        <button type="button" onClick={loadDocuments} disabled={isLoadingList || !canInteract}>
-          {isLoadingList ? 'Atualizando...' : 'Atualizar lista'}
-        </button>
+          <label htmlFor="user-id">Usuario (X-User-Id)</label>
+          <input
+            id="user-id"
+            type="text"
+            value={userId}
+            onChange={(event) => setUserId(event.target.value)}
+            placeholder="Informe o identificador do usuario"
+          />
+          <button type="button" onClick={loadDocuments} disabled={isLoadingList || !canInteract}>
+            {isLoadingList ? 'Atualizando...' : 'Atualizar lista'}
+          </button>
         </div>
       </section>
 
