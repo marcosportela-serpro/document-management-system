@@ -11,16 +11,32 @@
 // usando multer com diskStorage. Não utilize provedores externos.
 
 const express = require('express');
+const createDocumentsRoutes = require('./routes/documents.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use(createDocumentsRoutes());
 
 // Endpoint de verificação de saúde. As demais rotas (/upload, /documents,
 // /documents/:id/download) serão implementadas durante o Passo 2.
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+// Fallback para erros não tratados explicitamente.
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  console.error('Erro inesperado no backend:', err);
+
+  res.status(500).json({
+    error: 'internal_error',
+    message: 'Erro interno inesperado.',
+  });
 });
 
 if (require.main === module) {
