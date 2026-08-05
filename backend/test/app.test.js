@@ -57,6 +57,48 @@ test('POST /upload exige X-User-Id', async () => {
   assert.strictEqual(payload.error, 'missing_user_id');
 });
 
+test('POST /upload exige arquivo', async () => {
+  const form = new FormData();
+
+  const response = await fetch(`${baseUrl}/upload`, {
+    method: 'POST',
+    headers: {
+      'X-User-Id': `user-${Date.now()}`,
+    },
+    body: form,
+  });
+
+  assert.strictEqual(response.status, 400);
+  const payload = await response.json();
+  assert.strictEqual(payload.error, 'missing_file');
+});
+
+test('POST /upload bloqueia conteudo sem assinatura valida', async () => {
+  const response = await uploadDocument({
+    userId: `user-${Date.now()}`,
+    filename: 'arquivo-falso.pdf',
+    content: 'arquivo sem assinatura de PDF',
+    mimeType: 'application/pdf',
+  });
+
+  assert.strictEqual(response.status, 415);
+  const payload = await response.json();
+  assert.strictEqual(payload.error, 'unsupported_media_type');
+});
+
+test('POST /upload bloqueia divergencia entre mime e assinatura', async () => {
+  const response = await uploadDocument({
+    userId: `user-${Date.now()}`,
+    filename: 'conteudo-pdf-com-mime-jpeg.jpg',
+    content: '%PDF-1.4 conteudo real de PDF',
+    mimeType: 'image/jpeg',
+  });
+
+  assert.strictEqual(response.status, 415);
+  const payload = await response.json();
+  assert.strictEqual(payload.error, 'mime_type_mismatch');
+});
+
 test('fluxo de upload, listagem por usuário e download funciona', async () => {
   const owner = `user-${Date.now()}-owner`;
   const other = `user-${Date.now()}-other`;

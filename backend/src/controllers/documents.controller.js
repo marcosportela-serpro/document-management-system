@@ -1,4 +1,5 @@
 const { AppError } = require('../services/errors');
+const path = require('node:path');
 
 class DocumentsController {
   constructor({ documentsService }) {
@@ -7,8 +8,8 @@ class DocumentsController {
 
   uploadDocument = async (req, res, next) => {
     try {
-      const owner = req.header('X-User-Id');
-      const metadata = this.documentsService.createDocument({
+      const owner = req.owner;
+      const metadata = await this.documentsService.createDocument({
         file: req.file,
         owner,
       });
@@ -21,7 +22,7 @@ class DocumentsController {
 
   listDocuments = async (req, res, next) => {
     try {
-      const owner = req.header('X-User-Id');
+      const owner = req.owner;
       const items = this.documentsService
         .listDocuments({ owner })
         .map((document) => this.toResponse(document));
@@ -37,11 +38,12 @@ class DocumentsController {
 
   downloadDocument = async (req, res, next) => {
     try {
-      const owner = req.header('X-User-Id');
+      const owner = req.owner;
       const { id } = req.params;
       const document = await this.documentsService.getDownloadPayload({ id, owner });
+      const safeDownloadName = path.basename(document.originalName || 'documento');
 
-      res.download(document.path, document.originalName, (error) => {
+      res.download(document.path, safeDownloadName, (error) => {
         if (error) {
           next(error);
         }
