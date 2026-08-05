@@ -2,7 +2,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const express = require('express');
 const multer = require('multer');
-const DocumentsRepository = require('../repositories/documents.repository');
+const DocumentMetadataRepository = require('../repositories/documentMetadataRepository');
+const FileStorageRepository = require('../repositories/fileStorageRepository');
 const DocumentsService = require('../services/documents.service');
 const { AppError } = require('../services/errors');
 const { DocumentsController, documentsErrorHandler } = require('../controllers/documents.controller');
@@ -10,21 +11,34 @@ const { DocumentsController, documentsErrorHandler } = require('../controllers/d
 function createDocumentsRoutes() {
   const router = express.Router();
 
-  const documentsRepository = new DocumentsRepository();
-  const documentsService = new DocumentsService({ documentsRepository });
-  const documentsController = new DocumentsController({ documentsService });
-
   const maxFileSize = Number(process.env.MAX_FILE_SIZE_BYTES || 10 * 1024 * 1024);
   const allowedMimeTypes = (process.env.ALLOWED_MIME_TYPES || 'application/pdf,image/png,image/jpeg')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
 
-  const storageDir = process.env.STORAGE_DIR
+  const resolvedStorageDir = process.env.STORAGE_DIR
     ? path.resolve(process.cwd(), process.env.STORAGE_DIR)
     : path.resolve(__dirname, '../../storage');
+  const projectRoot = process.cwd();
+  const projectRootPrefix = `${projectRoot}${path.sep}`;
+
+  if (resolvedStorageDir !== projectRoot && !resolvedStorageDir.startsWith(projectRootPrefix)) {
+    throw new Error('STORAGE_DIR deve estar dentro do diretorio de trabalho da aplicacao.');
+  }
+
+  const storageDir = resolvedStorageDir;
 
   fs.mkdirSync(storageDir, { recursive: true });
+
+  const metadataRepository = new DocumentMetadataRepository();
+  const fileStorageRepository = new FileStorageRepository({ storageDir });
+  const documentsService = new DocumentsService({
+    metadataRepository,
+    fileStorageRepository,
+    allowedMimeTypes,
+  });
+  const documentsController = new DocumentsController({ documentsService });
 
   const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, storageDir),
@@ -50,12 +64,15 @@ function createDocumentsRoutes() {
   });
 
   const requireUserId = (req, res, next) => {
-    if (!req.header('X-User-Id')) {
+    const owner = req.header('X-User-Id');
+    if (!owner || !owner.trim()) {
       return res.status(400).json({
         error: 'missing_user_id',
         message: 'Cabecalho X-User-Id e obrigatorio.',
       });
     }
+
+    req.owner = owner.trim();
 
     return next();
   };
