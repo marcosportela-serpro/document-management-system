@@ -27,7 +27,7 @@ export default function UploadComponent({ onUpload, isUploading }) {
   return (
     <section>
       <h2>Upload de documento</h2>
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '0.75rem', maxWidth: '32rem' }}>
+      <form onSubmit={handleSubmit} className="upload-form">
         <input
           ref={fileInputRef}
           type="file"
@@ -35,7 +35,7 @@ export default function UploadComponent({ onUpload, isUploading }) {
           disabled={isUploading}
           aria-label="Selecionar arquivo"
         />
-        <small>{selectedFileName}</small>
+        <small className="muted-text">{selectedFileName}</small>
         <button type="submit" disabled={isUploading}>
           {isUploading ? 'Enviando...' : 'Enviar documento'}
         </button>

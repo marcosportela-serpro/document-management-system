@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import UploadComponent from './components/UploadComponent.jsx';
 import DocumentList from './components/DocumentList.jsx';
 import { downloadDocument, listDocuments, uploadDocument } from './services/documentsApi.js';
+import './App.css';
 
 export default function App() {
   const [userId, setUserId] = useState('user-demo');
@@ -76,10 +77,11 @@ export default function App() {
   };
 
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem', maxWidth: '72rem', margin: '0 auto' }}>
-      <h1>Document Management System</h1>
+    <main className="app-shell">
+      <h1 className="app-title">Document Management System</h1>
 
-      <section style={{ marginBottom: '1.5rem', display: 'grid', gap: '0.5rem', maxWidth: '24rem' }}>
+      <section className="panel">
+        <div className="user-form">
         <label htmlFor="user-id">Usuario (X-User-Id)</label>
         <input
           id="user-id"
@@ -91,16 +93,19 @@ export default function App() {
         <button type="button" onClick={loadDocuments} disabled={isLoadingList || !canInteract}>
           {isLoadingList ? 'Atualizando...' : 'Atualizar lista'}
         </button>
+        </div>
       </section>
 
-      {errorMessage ? <p style={{ color: '#c62828' }}>{errorMessage}</p> : null}
-      {successMessage ? <p style={{ color: '#2e7d32' }}>{successMessage}</p> : null}
+      {errorMessage ? <p className="message message-error">{errorMessage}</p> : null}
+      {successMessage ? <p className="message message-success">{successMessage}</p> : null}
 
-      <UploadComponent onUpload={handleUpload} isUploading={isUploading || !canInteract} />
+      <div className="panel">
+        <UploadComponent onUpload={handleUpload} isUploading={isUploading || !canInteract} />
+      </div>
 
-      <div style={{ marginTop: '2rem' }}>
+      <div className="panel">
         {isLoadingList ? (
-          <p>Carregando documentos...</p>
+          <p className="muted-text">Carregando documentos...</p>
         ) : (
           <DocumentList
             documents={documents}

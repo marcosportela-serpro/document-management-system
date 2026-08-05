@@ -31,22 +31,22 @@ export default function DocumentList({ documents, onDownload, downloadingDocumen
     <section>
       <h2>Documentos</h2>
       {documents.length === 0 ? (
-        <p>Nenhum documento encontrado para este usuario.</p>
+        <p className="muted-text">Nenhum documento encontrado para este usuario.</p>
       ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <table className="documents-table">
           <thead>
             <tr>
-              <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>Nome</th>
-              <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>Tipo</th>
-              <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>Tamanho</th>
-              <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>Upload</th>
-              <th style={{ textAlign: 'left', borderBottom: '1px solid #ddd' }}>Acao</th>
+              <th>Nome</th>
+              <th>Tipo</th>
+              <th>Tamanho</th>
+              <th>Upload</th>
+              <th>Acao</th>
             </tr>
           </thead>
           <tbody>
             {documents.map((document) => (
               <tr key={document.id}>
-                <td style={{ padding: '0.5rem 0' }}>{document.originalName}</td>
+                <td>{document.originalName}</td>
                 <td>{document.mimeType}</td>
                 <td>{formatSize(document.size)}</td>
                 <td>{formatDate(document.uploadedAt)}</td>
